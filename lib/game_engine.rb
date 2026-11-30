@@ -52,14 +52,9 @@ class GameEngine
       is_dead: isPlayerDead
     }
 
-    turnOverOrDead = isTurnOver || isPlayerDead
-    
-    if turnOverOrDead
-      finalScore = @player.totalScore
-      @game.update(status: 'completed', score: finalScore)
-    else
-      saveGameState
-    end
+    scoreToSave = @player.totalScore
+    @game.update(score: scoreToSave)
+    saveGameState
 
     return gameState
   end
@@ -134,6 +129,27 @@ class GameEngine
       require_relative 'drop_dead/Player'
       playerName = "Player"
       newPlayer = Player.new(playerName, SIDES, DICE_COUNT)
+      
+      # Restore saved dice count if available
+      if gameDataExists && parsedData
+        savedDiceRemaining = parsedData['dice_remaining']
+        savedTotalScore = parsedData['total_score']
+        savedIsDead = parsedData['is_dead']
+        
+        # Remove dice that were previously removed (simulating removal)
+        if savedDiceRemaining && savedDiceRemaining < DICE_COUNT
+          diceToRemove = DICE_COUNT - savedDiceRemaining
+          diceToRemove.times do
+            newPlayer.instance_variable_get(:@dice).pop
+          end
+        end
+        
+        # Restore scores
+        if savedTotalScore && savedTotalScore > 0
+          newPlayer.instance_variable_set(:@scores, [savedTotalScore])
+        end
+      end
+      
       @player = newPlayer
       
       require_relative 'drop_dead/GameTranscript'
