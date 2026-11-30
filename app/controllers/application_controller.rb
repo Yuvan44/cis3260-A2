@@ -2,15 +2,25 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
   stale_when_importmap_changes
 
-  helper_method :current_user, :user_signed_in?
+  helper_method :getCurrentUser, :isUserSignedIn
 
   protected
 
-  def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+  def getCurrentUser
+    userIdInSession = session[:user_id]
+    
+    unless @current_user
+      if userIdInSession
+        userFromDb = User.find_by(id: userIdInSession)
+        @current_user = userFromDb
+      end
+    end
+    
+    return @current_user
   end
 
-  def user_signed_in?
-    current_user.present?
+  def isUserSignedIn
+    currentUserExists = getCurrentUser.present?
+    return currentUserExists
   end
 end

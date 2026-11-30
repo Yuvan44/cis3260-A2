@@ -1,34 +1,49 @@
-# Checks the roll
 class RollResult
   attr_reader :values
 
-  def initialize(values)
-    @values = values.dup
+  def initialize(rollValues)
+    valuesCopy = rollValues.dup
+    @values = valuesCopy
   end
 
-  def removed_count
-    count = 0
-    @values.each do |value|
-      if value == 2 || value == 5
-        count += 1
+  def removedCount
+    countOfRemoved = 0
+    
+    valuesList = @values
+    
+    valuesList.each do |singleValue|
+      isTwoOrFive = (singleValue == 2) || (singleValue == 5)
+      
+      if isTwoOrFive
+        countOfRemoved = countOfRemoved + 1
       end
     end
-    count
+    
+    return countOfRemoved
   end
 
-  def turn_over?
-    removed_count > 0
+  def turnOver?
+    removed = removedCount
+    hasRemoved = removed > 0
+    return hasRemoved
   end
 
   def points
-    if turn_over?
-      0
+    isTurnOver = turnOver?
+    
+    if isTurnOver
+      zeroPoints = 0
+      return zeroPoints
     else
-      total = 0
-      @values.each do |value|
-        total += value
+      totalPoints = 0
+      
+      valuesList = @values
+      
+      valuesList.each do |singleValue|
+        totalPoints = totalPoints + singleValue
       end
-      total
+      
+      return totalPoints
     end
   end
 end

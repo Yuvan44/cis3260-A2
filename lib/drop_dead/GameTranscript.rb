@@ -1,43 +1,81 @@
-# Prints what happens
 class GameTranscript
-  def start_game(sides, dice_count, player_count)
-    puts "Drop Dead: #{player_count} players, #{dice_count} dice each, #{sides} sides."
+  def startGame(dicePerSide, numberOfDice, playerCountValue)
+    sidesAmount = dicePerSide
+    diceAmount = numberOfDice
+    playerAmount = playerCountValue
+    
+    gameMessage = "Drop Dead: #{playerAmount} players, #{diceAmount} dice each, #{sidesAmount} sides."
+    puts gameMessage
   end
 
-  def start_turn(player)
-    puts "\n#{player.name}'s turn (#{player.dice_count} dice remaining)."
+  def startTurn(playerObject)
+    playerNameValue = playerObject.name
+    remainingDice = playerObject.diceCount
+    
+    turnMessage = "\n#{playerNameValue}'s turn (#{remainingDice} dice remaining)."
+    puts turnMessage
   end
 
-  def show_roll(player, result)
-    puts "Rolled: #{result.values.join(', ')}"
-    if result.turn_over?
-      puts "0 points. Removed #{result.removed_count} dice; #{player.dice_count} remain. Turn ends."
+  def showRoll(playerObject, rollResultObject)
+    rollValues = rollResultObject.values
+    rollValuesString = rollValues.join(', ')
+    
+    rollMessage = "Rolled: #{rollValuesString}"
+    puts rollMessage
+    
+    isTurnOver = rollResultObject.turnOver?
+    
+    if isTurnOver
+      removedCount = rollResultObject.removedCount
+      remainingDice = playerObject.diceCount
+      
+      failureMessage = "0 points. Removed #{removedCount} dice; #{remainingDice} remain. Turn ends."
+      puts failureMessage
     else
-      puts "Scored #{result.points} points. Roll again."
+      pointsEarned = rollResultObject.points
+      
+      successMessage = "Scored #{pointsEarned} points. Roll again."
+      puts successMessage
     end
   end
 
-  def show_elimination(player)
-    puts "#{player.name} drops dead. Final score: #{player.total_score}."
+  def showElimination(playerObject)
+    playerNameValue = playerObject.name
+    finalScore = playerObject.totalScore
+    
+    eliminationMessage = "#{playerNameValue} drops dead. Final score: #{finalScore}."
+    puts eliminationMessage
   end
 
-  def show_results(players, winners)
+  def showResults(playersList, winnersList)
     puts "\nGame over. Final scores:"
-    players.each do |player|
-      puts "#{player.name}: #{player.total_score}"
+    
+    playersList.each do |singlePlayer|
+      playerScore = singlePlayer.totalScore
+      playerName = singlePlayer.name
+      
+      scoreMessage = "#{playerName}: #{playerScore}"
+      puts scoreMessage
     end
 
-    winner_names = []
-    winners.each do |player|
-      winner_names << player.name
+    winnerNamesList = []
+    winnersList.each do |winnerPlayer|
+      winnerName = winnerPlayer.name
+      winnerNamesList << winnerName
     end
-    names = winner_names.join(', ')
-    winning_score = winners[0].total_score
+    
+    joinedNames = winnerNamesList.join(', ')
+    firstWinner = winnersList[0]
+    winningScore = firstWinner.totalScore
 
-    if winners.length == 1
-      puts "Winner: #{names} with #{winning_score} points."
+    winnerCount = winnersList.length
+    
+    if winnerCount == 1
+      winMessage = "Winner: #{joinedNames} with #{winningScore} points."
+      puts winMessage
     else
-      puts "Tie: #{names} with #{winning_score} points each."
+      tieMessage = "Tie: #{joinedNames} with #{winningScore} points each."
+      puts tieMessage
     end
   end
 end

@@ -1,27 +1,40 @@
 class UsersController < ApplicationController
-  before_action :require_logged_out, only: [:new, :create]
+  before_action :requireLoggedOut, only: [:new, :create]
 
   def new
-    @user = User.new
+    newUser = User.new
+    @user = newUser
   end
 
   def create
-    @user = User.new(user_params)
-    if @user.save
-      session[:user_id] = @user.id
-      redirect_to games_home_path, notice: "Account created successfully!"
+    userParams = user_params
+    @user = User.new(userParams)
+    
+    userSaved = @user.save
+    
+    if userSaved
+      userId = @user.id
+      session[:user_id] = userId
+      successMessage = "Account created successfully!"
+      redirect_to games_home_path, notice: successMessage
     else
-      render :new, status: :unprocessable_entity
+      unprocessableStatus = :unprocessable_entity
+      render :new, status: unprocessableStatus
     end
   end
 
   private
 
   def user_params
-    params.require(:user).permit(:email, :password, :password_confirmation)
+    emailParam = params.require(:user).permit(:email, :password, :password_confirmation)
+    return emailParam
   end
 
-  def require_logged_out
-    redirect_to games_home_path if current_user
+  def requireLoggedOut
+    currentUser = getCurrentUser
+    
+    if currentUser
+      redirect_to games_home_path
+    end
   end
 end

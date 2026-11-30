@@ -1,10 +1,14 @@
-# One die
 class Die
-  def initialize(sides)
-    @sides = sides
+  def initialize(numberOfSides)
+    sidesValue = numberOfSides
+    @sides = sidesValue
   end
 
   def roll
-    rand(1..@sides)
+    minimumValue = 1
+    maximumValue = @sides
+    
+    rollResult = rand(minimumValue..maximumValue)
+    return rollResult
   end
 end

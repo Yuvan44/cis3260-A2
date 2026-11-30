@@ -1,6 +1,5 @@
 class Game < ApplicationRecord
   belongs_to :user
-
   validates :user_id, presence: true
   validates :score, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :status, presence: true, inclusion: { in: %w(active shelved completed quit), message: "%{value} is not a valid status" }
@@ -8,48 +7,74 @@ class Game < ApplicationRecord
   scope :active, -> { where(status: 'active') }
   scope :completed, -> { where(status: 'completed') }
 
-  after_create :initialize_game_engine
+  after_create :initializeGameEngine
 
   attr_accessor :game_engine
 
-  def initialize_game
-    self.score ||= 0
+  def initializeGame
+    defaultScore = 0
+    self.score = defaultScore
     self.status = 'active'
-    self.game_data = { rolls: [], shelved_score: 0 }.to_json
+    emptyRolls = []
+    defaultShelvedScore = 0
+    gameDataHash = { rolls: emptyRolls, shelved_score: defaultShelvedScore }
+    self.game_data = gameDataHash.to_json
   end
 
-  def game_engine
-    @game_engine ||= GameEngine.new(self)
+  def getGameEngine
+    engineExists = @game_engine.nil?
+    
+    if engineExists
+      @game_engine = GameEngine.new(self)
+    end
+    
+    return @game_engine
   end
 
-  def start_new_game!
-    game_engine.start_new_game
-    save
+  def startNewGame
+    engine = getGameEngine
+    engine.startNewGame
+    self.save
   end
 
-  def roll!
-    game_engine.roll_dice
+  def rollDice
+    engine = getGameEngine
+    result = engine.rollDice
+    return result
   end
 
-  def shelve!
-    game_engine.shelve_score
+  def shelveScore
+    engine = getGameEngine
+    result = engine.shelveScore
+    return result
   end
 
-  def quit!
-    game_engine.quit_game
+  def quitGame
+    engine = getGameEngine
+    result = engine.quitGame
+    return result
   end
 
-  def current_state
-    game_engine.get_game_state
+  def getCurrentState
+    engine = getGameEngine
+    
+    if engine.nil?
+      return nil
+    end
+    
+    state = engine.getGameState
+    return state
   end
 
-  def to_param
-    id
+  def toParam
+    paramValue = self.id
+    return paramValue
   end
 
   private
 
-  def initialize_game_engine
-    game_engine.start_new_game
+  def initializeGameEngine
+    engine = getGameEngine
+    engine.startNewGame
   end
 end

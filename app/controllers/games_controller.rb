@@ -1,38 +1,50 @@
 class GamesController < ApplicationController
-  before_action :require_logged_in
-  before_action :set_game, only: [:show, :update]
+  before_action :requireLoggedIn
+  before_action :setGame, only: [:show, :update]
 
   def home
-    @games = current_user.games.order(created_at: :desc)
-    @active_game = current_user.games.active.first
+    currentUser = getCurrentUser
+    allGames = currentUser.games
+    sortedGames = allGames.order(created_at: :desc)
+    @games = sortedGames
+    
+    activeGames = currentUser.games.active
+    firstActiveGame = activeGames.first
+    @active_game = firstActiveGame
   end
 
   def show
-    @game_state = @game.current_state
+    gameStateResult = @game.getCurrentState
+    @game_state = gameStateResult
   end
 
   def create
-    @game = current_user.games.build
-    @game.initialize_game
-    @game.score = 0
+    currentUser = getCurrentUser
+    newGame = currentUser.games.build
+    newGame.initializeGame
+    newGame.score = 0
     
-    if @game.save
-      redirect_to @game, notice: "Game started!"
+    gameSaved = newGame.save
+    
+    if gameSaved
+      successMessage = "Game started!"
+      redirect_to newGame, notice: successMessage
     else
-      redirect_to games_home_path, alert: "Failed to create game"
+      errorMessage = "Failed to create game"
+      redirect_to games_home_path, alert: errorMessage
     end
   end
 
   def update
-    action = params[:action_type]
+    actionType = params[:action_type]
+    actionValue = actionType
     
-    case action
-    when "roll"
-      roll_dice
-    when "shelve"
-      shelve_dice
-    when "quit"
-      quit_game
+    if actionValue == "roll"
+      rollDiceAction
+    elsif actionValue == "shelve"
+      shelveDiceAction
+    elsif actionValue == "quit"
+      quitGameAction
     else
       redirect_to @game
     end
@@ -40,36 +52,56 @@ class GamesController < ApplicationController
 
   private
 
-  def set_game
-    @game = current_user.games.find(params[:id])
+  def setGame
+    currentUser = getCurrentUser
+    gameId = params[:id]
+    gameRecord = currentUser.games.find(gameId)
+    @game = gameRecord
   end
 
-  def require_logged_in
-    redirect_to new_session_path unless user_signed_in?
-  end
-
-  def roll_dice
-    result = @game.roll!
+  def requireLoggedIn
+    isUserSignedIn = isUserSignedIn
     
-    if result[:error]
-      redirect_to @game, alert: result[:error]
-    else
-      redirect_to @game, notice: "Rolled: #{result[:roll_values].join(', ')}"
+    if !isUserSignedIn
+      redirect_to new_session_path
     end
   end
 
-  def shelve_dice
-    result = @game.shelve!
+  def rollDiceAction
+    result = @game.rollDice
     
-    if result[:error]
-      redirect_to @game, alert: result[:error]
+    hasError = result[:error]
+    
+    if hasError
+      errorMsg = result[:error]
+      redirect_to @game, alert: errorMsg
     else
-      redirect_to games_home_path, notice: "Shelved: #{result[:shelved_score]}"
+      rollValues = result[:roll_values]
+      rollValuesString = rollValues.join(', ')
+      noticeMsg = "Rolled: #{rollValuesString}"
+      redirect_to @game, notice: noticeMsg
     end
   end
 
-  def quit_game
-    result = @game.quit!
-    redirect_to games_home_path, notice: "Quit with #{result[:final_score]}"
+  def shelveDiceAction
+    result = @game.shelveScore
+    
+    hasError = result[:error]
+    
+    if hasError
+      errorMsg = result[:error]
+      redirect_to @game, alert: errorMsg
+    else
+      shelvedPoints = result[:shelved_score]
+      noticeMsg = "Shelved: #{shelvedPoints}"
+      redirect_to games_home_path, notice: noticeMsg
+    end
+  end
+
+  def quitGameAction
+    result = @game.quitGame
+    finalScore = result[:final_score]
+    noticeMsg = "Quit with #{finalScore}"
+    redirect_to games_home_path, notice: noticeMsg
   end
 end

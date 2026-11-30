@@ -1,33 +1,58 @@
 class SessionsController < ApplicationController
-  before_action :require_logged_out, only: [:new, :create]
-  before_action :require_logged_in, only: [:destroy]
+  before_action :requireLoggedOut, only: [:new, :create]
+  before_action :requireLoggedIn, only: [:destroy]
 
   def new
   end
 
   def create
-    user = User.find_by(email: params[:email])
-    if user&.authenticate(params[:password])
-      session[:user_id] = user.id
-      redirect_to games_home_path, notice: "Logged in!"
+    emailParam = params[:email]
+    passwordParam = params[:password]
+    
+    userFromDb = User.find_by(email: emailParam)
+    
+    if userFromDb
+      userAuthenticated = userFromDb.authenticate(passwordParam)
+      
+      if userAuthenticated
+        userId = userFromDb.id
+        session[:user_id] = userId
+        successMessage = "Logged in!"
+        redirect_to games_home_path, notice: successMessage
+      else
+        errorMessage = "Invalid email or password"
+        flash.now[:alert] = errorMessage
+        render :new
+      end
     else
-      flash.now[:alert] = "Invalid email or password"
+      errorMessage = "Invalid email or password"
+      flash.now[:alert] = errorMessage
       render :new
     end
   end
 
   def destroy
-    session[:user_id] = nil
-    redirect_to root_path, notice: "Logged out!"
+    emptySession = nil
+    session[:user_id] = emptySession
+    logoutMessage = "Logged out!"
+    redirect_to root_path, notice: logoutMessage
   end
 
   private
 
-  def require_logged_out
-    redirect_to games_home_path if current_user
+  def requireLoggedOut
+    currentUser = getCurrentUser
+    
+    if currentUser
+      redirect_to games_home_path
+    end
   end
 
-  def require_logged_in
-    redirect_to root_path unless current_user
+  def requireLoggedIn
+    isUserLoggedIn = isUserSignedIn
+    
+    if !isUserLoggedIn
+      redirect_to root_path
+    end
   end
 end

@@ -1,55 +1,77 @@
 require_relative 'Die'
 require_relative 'RollResult'
 
-# Keeps the player's dice and points
 class Player
   attr_reader :name
 
-  def initialize(name, sides, dice_count)
-    @name = name
+  def initialize(playerName, sidesPerDie, initialDiceCount)
+    nameValue = playerName
+    @name = nameValue
+    
     @dice = []
-    index = 0
-    while index < dice_count
-      @dice << Die.new(sides)
-      index += 1
-    end
     @scores = []
+    
+    indexCounter = 0
+    diceNeeded = initialDiceCount
+    
+    while indexCounter < diceNeeded
+      newDie = Die.new(sidesPerDie)
+      @dice << newDie
+      indexCounter = indexCounter + 1
+    end
   end
 
-  def roll_dice
-    values = []
-    remaining = []
-    @dice.each do |die|
-      value = die.roll
-      values << value
-
-      # Keep the dice that are not 2 or 5
-      if value != 2 && value != 5
-        remaining << die
+  def rollDice
+    rolledValues = []
+    remainingDice = []
+    
+    diceToRoll = @dice
+    
+    diceToRoll.each do |singleDie|
+      rollValue = singleDie.roll
+      rolledValues << rollValue
+      
+      isTwoOrFive = (rollValue == 2) || (rollValue == 5)
+      
+      if isTwoOrFive
+      else
+        remainingDice << singleDie
       end
     end
 
-    result = RollResult.new(values)
-    @dice = remaining
-    if !result.turn_over?
-      @scores << result.points
+    rollOutcome = RollResult.new(rolledValues)
+    @dice = remainingDice
+    
+    isTurnFinished = rollOutcome.turn_over?
+    
+    if isTurnFinished
+    else
+      scoreEarned = rollOutcome.points
+      @scores << scoreEarned
     end
-    result
+    
+    return rollOutcome
   end
 
-  def dice_count
-    @dice.length
+  def diceCount
+    diceLength = @dice.length
+    return diceLength
   end
 
   def dead?
-    @dice.empty?
+    noDiceLeft = @dice.empty?
+    return noDiceLeft
   end
 
-  def total_score
-    total = 0
-    @scores.each do |score|
-      total += score
+  def totalScore
+    sumValue = 0
+    
+    scoresList = @scores
+    
+    scoresList.each do |singleScore|
+      sumValue = sumValue + singleScore
     end
-    total
+    
+    return sumValue
   end
 end

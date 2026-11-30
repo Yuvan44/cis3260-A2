@@ -1,83 +1,108 @@
 require_relative 'Player'
 require_relative 'GameTranscript'
 
-# Runs the game
 class AutoDropDead
-  def play_game(sides, dice_count, player_count)
-    validate_settings(sides, dice_count, player_count)
-    players = []
-    active_players = []
-    index = 0
+  def playGame(sidesPerDie, dicePossesed, numberOfPlayers)
+    validateGameSettings(sidesPerDie, dicePossesed, numberOfPlayers)
+    
+    playersList = []
+    activePlayersList = []
+    playerCounter = 0
 
-    while index < player_count
-      name = "Player #{index + 1}"
-      player = Player.new(name, sides, dice_count)
-      players << player
-      active_players << player
-      index += 1
+    while playerCounter < numberOfPlayers
+      playerNumber = playerCounter + 1
+      playerNameValue = "Player #{playerNumber}"
+      newPlayer = Player.new(playerNameValue, sidesPerDie, dicePossesed)
+      
+      playersList << newPlayer
+      activePlayersList << newPlayer
+      
+      playerCounter = playerCounter + 1
     end
 
     transcript = GameTranscript.new
-    transcript.start_game(sides, dice_count, player_count)
+    transcript.startGame(sidesPerDie, dicePossesed, numberOfPlayers)
 
-    while active_players.length > 0
-      player = active_players.shift
-      play_turn(player, transcript)
+    while activePlayersList.length > 0
+      currentPlayer = activePlayersList.shift
+      playTurn(currentPlayer, transcript)
 
-      if player.dead?
-        transcript.show_elimination(player)
+      playerIsDead = currentPlayer.dead?
+      
+      if playerIsDead
+        transcript.showElimination(currentPlayer)
       else
-        # Still has dice, so goes back in line
-        active_players << player
+        activePlayersList << currentPlayer
       end
     end
 
-    winners = find_winners(players)
-    transcript.show_results(players, winners)
-    nil
+    winners = findWinners(playersList)
+    transcript.showResults(playersList, winners)
+    
+    return nil
   end
 
   private
 
-  def validate_settings(sides, dice_count, player_count)
-    if !sides.is_a?(Integer) || sides < 6
-      raise ArgumentError, 'sides must be an integer of at least 6'
+  def validateGameSettings(diceSides, diceQuantity, playerQuantity)
+    sidesIsValid = diceSides.is_a?(Integer) && diceSides >= 6
+    
+    if !sidesIsValid
+      errorMsg = 'sides must be an integer of at least 6'
+      raise ArgumentError, errorMsg
     end
-    if !dice_count.is_a?(Integer) || dice_count < 2
-      raise ArgumentError, 'dice_count must be an integer of at least 2'
+    
+    quantityIsValid = diceQuantity.is_a?(Integer) && diceQuantity >= 2
+    
+    if !quantityIsValid
+      errorMsg = 'dice_count must be an integer of at least 2'
+      raise ArgumentError, errorMsg
     end
-    if !player_count.is_a?(Integer) || player_count < 1
-      raise ArgumentError, 'player_count must be a positive integer'
+    
+    playerCountIsValid = playerQuantity.is_a?(Integer) && playerQuantity >= 1
+    
+    if !playerCountIsValid
+      errorMsg = 'player_count must be a positive integer'
+      raise ArgumentError, errorMsg
     end
   end
 
-  def play_turn(player, transcript)
-    transcript.start_turn(player)
-    turn_finished = false
+  def playTurn(playerObject, transcriptObject)
+    transcriptObject.startTurn(playerObject)
+    
+    turnComplete = false
 
-    while !turn_finished
-      result = player.roll_dice
-      transcript.show_roll(player, result)
-      turn_finished = result.turn_over?
+    while !turnComplete
+      rollOutcome = playerObject.rollDice
+      transcriptObject.showRoll(playerObject, rollOutcome)
+      
+      isTurnFinished = rollOutcome.turnOver?
+      turnComplete = isTurnFinished
     end
   end
 
-  def find_winners(players)
-    highest_score = players[0].total_score
-    players.each do |player|
-      score = player.total_score
-      if score > highest_score
-        highest_score = score
+  def findWinners(allPlayersList)
+    firstPlayerEntry = allPlayersList[0]
+    maxScore = firstPlayerEntry.totalScore
+    
+    allPlayersList.each do |checkPlayer|
+      playerScoreValue = checkPlayer.totalScore
+      
+      if playerScoreValue > maxScore
+        maxScore = playerScoreValue
       end
     end
 
-    # Keep everyone tied for first
-    winners = []
-    players.each do |player|
-      if player.total_score == highest_score
-        winners << player
+    winningPlayers = []
+    
+    allPlayersList.each do |candidatePlayer|
+      playerScore = candidatePlayer.totalScore
+      
+      if playerScore == maxScore
+        winningPlayers << candidatePlayer
       end
     end
-    winners
+    
+    return winningPlayers
   end
 end

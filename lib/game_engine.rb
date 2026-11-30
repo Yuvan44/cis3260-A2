@@ -3,102 +3,161 @@ class GameEngine
   SIDES = 6
   DICE_COUNT = 6
 
-  def initialize(game_record)
-    @game = game_record
+  def initialize(gameRecord)
+    @game = gameRecord
     @player = nil
     @transcript = nil
-    load_game_state
+    loadGameState
   end
 
-  def start_new_game
+  def startNewGame
     require_relative 'drop_dead/Player'
-    @player = Player.new("Player", SIDES, DICE_COUNT)
-    @transcript = GameTranscript.new
-    save_game_state
-  end
-
-  def roll_dice
-    return { error: "Game not in progress" } if @player.nil? || @game.status != 'active'
-
-    result = @player.roll_dice
+    playerName = "Player"
+    newPlayer = Player.new(playerName, SIDES, DICE_COUNT)
+    @player = newPlayer
     
-    game_state = {
-      roll_values: result.values,
-      points_this_roll: result.points,
-      turn_over: result.turn_over?,
-      removed_count: result.removed_count,
-      dice_remaining: @player.dice_count,
-      total_score: @player.total_score,
-      is_dead: @player.dead?
+    require_relative 'drop_dead/GameTranscript'
+    newTranscript = GameTranscript.new
+    @transcript = newTranscript
+    
+    saveGameState
+  end
+
+  def rollDice
+    playerExists = @player.nil?
+    gameActive = @game.status == 'active'
+    
+    if playerExists || !gameActive
+      errorMsg = "Game not in progress"
+      return { error: errorMsg }
+    end
+
+    rollResult = @player.rollDice
+    
+    rollValues = rollResult.values
+    pointsEarned = rollResult.points
+    isTurnOver = rollResult.turn_over?
+    diceRemoved = rollResult.removed_count
+    diceLeft = @player.dice_count
+    totalPoints = @player.total_score
+    isPlayerDead = @player.dead?
+    
+    gameState = {
+      roll_values: rollValues,
+      points_this_roll: pointsEarned,
+      turn_over: isTurnOver,
+      removed_count: diceRemoved,
+      dice_remaining: diceLeft,
+      total_score: totalPoints,
+      is_dead: isPlayerDead
     }
 
-    # auto-complete game if turn over or dead
-    if result.turn_over? || @player.dead?
-      @game.update(status: 'completed', score: @player.total_score)
+    turnOverOrDead = isTurnOver || isPlayerDead
+    
+    if turnOverOrDead
+      finalScore = @player.total_score
+      @game.update(status: 'completed', score: finalScore)
     else
-      save_game_state
+      saveGameState
     end
 
-    game_state
+    return gameState
   end
 
-  def shelve_score
-    # manual shelve - ends turn
-    if @player && @game.status == 'active'
-      shelved_score = @player.total_score
-      @game.update(status: 'shelved', score: shelved_score)
-      { shelved_score: shelved_score, status: 'shelved' }
+  def shelveScore
+    playerExists = @player.nil?
+    gameActive = @game.status == 'active'
+    
+    if playerExists && gameActive
+      shelvedAmount = @player.total_score
+      newStatus = 'shelved'
+      @game.update(status: newStatus, score: shelvedAmount)
+      result = { shelved_score: shelvedAmount, status: newStatus }
+      return result
     else
-      { error: "Cannot shelve at this time" }
+      errorMsg = "Cannot shelve at this time"
+      return { error: errorMsg }
     end
   end
 
-  def quit_game
-    if @player && @game.status == 'active'
-      @game.update(status: 'quit', score: @player.total_score)
-      { final_score: @player.total_score, status: 'quit' }
+  def quitGame
+    playerExists = @player.nil?
+    gameActive = @game.status == 'active'
+    
+    if playerExists && gameActive
+      finalScore = @player.total_score
+      newStatus = 'quit'
+      @game.update(status: newStatus, score: finalScore)
+      result = { final_score: finalScore, status: newStatus }
+      return result
     end
   end
 
-  def get_game_state
-    return nil if @player.nil?
+  def getGameState
+    playerIsNil = @player.nil?
+    
+    if playerIsNil
+      return nil
+    end
 
-    {
-      dice_remaining: @player.dice_count,
-      current_score: @player.total_score,
-      is_dead: @player.dead?,
-      status: @game.status
+    diceRemaining = @player.dice_count
+    currentScore = @player.total_score
+    playerDead = @player.dead?
+    gameStatus = @game.status
+    
+    stateHash = {
+      dice_remaining: diceRemaining,
+      current_score: currentScore,
+      is_dead: playerDead,
+      status: gameStatus
     }
+    
+    return stateHash
   end
 
   private
 
-  def load_game_state
-    if @game.game_data.present?
+  def loadGameState
+    gameDataExists = @game.game_data.present?
+    
+    if gameDataExists
       begin
-        JSON.parse(@game.game_data)
+        parsedData = JSON.parse(@game.game_data)
       rescue JSON::ParserError
-        nil
+        parsedData = nil
       end
     end
 
-    # fresh player
-    if @game.status == 'active'
+    gameIsActive = @game.status == 'active'
+    
+    if gameIsActive
       require_relative 'drop_dead/Player'
-      @player = Player.new("Player", SIDES, DICE_COUNT)
+      playerName = "Player"
+      newPlayer = Player.new(playerName, SIDES, DICE_COUNT)
+      @player = newPlayer
+      
       require_relative 'drop_dead/GameTranscript'
-      @transcript = GameTranscript.new
+      newTranscript = GameTranscript.new
+      @transcript = newTranscript
     end
   end
 
-  def save_game_state
-    if @player
-      game_state = {
-        dice_remaining: @player.dice_count,
-        total_score: @player.total_score,
-        is_dead: @player.dead?
+  def saveGameState
+    playerExists = !@player.nil?
+    
+    if playerExists
+      diceLeft = @player.dice_count
+      totalScore = @player.total_score
+      isDead = @player.dead?
+      
+      gameStateData = {
+        dice_remaining: diceLeft,
+        total_score: totalScore,
+        is_dead: isDead
       }
-      @game.update(game_data: game_state.to_json)
+      
+      gameDataJson = gameStateData.to_json
+      @game.update(game_data: gameDataJson)
     end
   end
 end
