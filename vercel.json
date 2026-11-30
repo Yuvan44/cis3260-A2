@@ -1,0 +1,7 @@
+# Don't deploy to Vercel - Rails needs a proper server
+# This is a placeholder to prevent deployment
+
+This is a Rails application that requires a full server runtime.
+Please deploy to Railway.app or Render.com instead.
+
+Vercel is for static/serverless apps, not Rails.
