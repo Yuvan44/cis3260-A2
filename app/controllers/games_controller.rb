@@ -60,10 +60,10 @@ class GamesController < ApplicationController
   end
 
   def requireLoggedIn
-    isUserSignedIn = isUserSignedIn
+    userIsLoggedIn = isUserSignedIn
     
-    if !isUserSignedIn
-      redirect_to new_session_path
+    if !userIsLoggedIn
+      redirect_to login_path
     end
   end
 

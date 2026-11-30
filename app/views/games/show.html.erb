@@ -42,7 +42,10 @@
 <% if @game.status == 'completed' || @game.status == 'quit' || @game.status == 'shelved' %>
   <h3>Game Over</h3>
   <p>Final Score: <strong><%= @game.score %> points</strong></p>
-  <p><a href="<%= games_path %>" data-method="post">Play Again</a></p>
+  <form action="<%= games_path %>" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+    <button type="submit">Play Again</button>
+  </form>
 <% end %>
 
 <h3>How to Play</h3>

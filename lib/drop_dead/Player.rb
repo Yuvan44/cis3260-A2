@@ -42,7 +42,7 @@ class Player
     rollOutcome = RollResult.new(rolledValues)
     @dice = remainingDice
     
-    isTurnFinished = rollOutcome.turn_over?
+    isTurnFinished = rollOutcome.turnOver?
     
     if isTurnFinished
     else

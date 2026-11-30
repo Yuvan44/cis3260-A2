@@ -36,10 +36,10 @@ class GameEngine
     
     rollValues = rollResult.values
     pointsEarned = rollResult.points
-    isTurnOver = rollResult.turn_over?
-    diceRemoved = rollResult.removed_count
-    diceLeft = @player.dice_count
-    totalPoints = @player.total_score
+    isTurnOver = rollResult.turnOver?
+    diceRemoved = rollResult.removedCount
+    diceLeft = @player.diceCount
+    totalPoints = @player.totalScore
     isPlayerDead = @player.dead?
     
     gameState = {
@@ -55,7 +55,7 @@ class GameEngine
     turnOverOrDead = isTurnOver || isPlayerDead
     
     if turnOverOrDead
-      finalScore = @player.total_score
+      finalScore = @player.totalScore
       @game.update(status: 'completed', score: finalScore)
     else
       saveGameState
@@ -68,8 +68,8 @@ class GameEngine
     playerExists = @player.nil?
     gameActive = @game.status == 'active'
     
-    if playerExists && gameActive
-      shelvedAmount = @player.total_score
+    if !playerExists && gameActive
+      shelvedAmount = @player.totalScore
       newStatus = 'shelved'
       @game.update(status: newStatus, score: shelvedAmount)
       result = { shelved_score: shelvedAmount, status: newStatus }
@@ -84,8 +84,8 @@ class GameEngine
     playerExists = @player.nil?
     gameActive = @game.status == 'active'
     
-    if playerExists && gameActive
-      finalScore = @player.total_score
+    if !playerExists && gameActive
+      finalScore = @player.totalScore
       newStatus = 'quit'
       @game.update(status: newStatus, score: finalScore)
       result = { final_score: finalScore, status: newStatus }
@@ -100,8 +100,8 @@ class GameEngine
       return nil
     end
 
-    diceRemaining = @player.dice_count
-    currentScore = @player.total_score
+    diceRemaining = @player.diceCount
+    currentScore = @player.totalScore
     playerDead = @player.dead?
     gameStatus = @game.status
     
@@ -146,8 +146,8 @@ class GameEngine
     playerExists = !@player.nil?
     
     if playerExists
-      diceLeft = @player.dice_count
-      totalScore = @player.total_score
+      diceLeft = @player.diceCount
+      totalScore = @player.totalScore
       isDead = @player.dead?
       
       gameStateData = {
