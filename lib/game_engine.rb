@@ -1,6 +1,4 @@
-# Wraps the DropDead game logic from Assignment 1
-# Integrates with Rails Game model
-
+# wraps the DropDead game logic
 class GameEngine
   SIDES = 6
   DICE_COUNT = 6
@@ -13,11 +11,9 @@ class GameEngine
   end
 
   def start_new_game
-    # Initialize player for single-player mode
     require_relative 'drop_dead/Player'
     @player = Player.new("Player", SIDES, DICE_COUNT)
     @transcript = GameTranscript.new
-    
     save_game_state
   end
 
@@ -36,7 +32,7 @@ class GameEngine
       is_dead: @player.dead?
     }
 
-    # If turn is over or player is dead, mark game as completed
+    # auto-complete game if turn over or dead
     if result.turn_over? || @player.dead?
       @game.update(status: 'completed', score: @player.total_score)
     else
@@ -47,8 +43,7 @@ class GameEngine
   end
 
   def shelve_score
-    # In Drop Dead, dice are automatically shelved when you roll
-    # This method tracks when player chooses to end turn voluntarily
+    # manual shelve - ends turn
     if @player && @game.status == 'active'
       shelved_score = @player.total_score
       @game.update(status: 'shelved', score: shelved_score)
@@ -81,14 +76,13 @@ class GameEngine
   def load_game_state
     if @game.game_data.present?
       begin
-        data = JSON.parse(@game.game_data)
-        # Could restore game state from JSON if needed
+        JSON.parse(@game.game_data)
       rescue JSON::ParserError
-        # Game data format error, start fresh
+        nil
       end
     end
 
-    # Always start with a fresh player for now
+    # fresh player
     if @game.status == 'active'
       require_relative 'drop_dead/Player'
       @player = Player.new("Player", SIDES, DICE_COUNT)

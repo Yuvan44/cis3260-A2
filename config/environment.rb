@@ -1,5 +1,3 @@
-# Load the Rails application.
+# load rails
 require_relative "application"
-
-# Initialize the Rails application.
 Rails.application.initialize!

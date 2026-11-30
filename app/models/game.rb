@@ -13,7 +13,6 @@ class Game < ApplicationRecord
   attr_accessor :game_engine
 
   def initialize_game
-    # Will be initialized through game_engine
     self.score ||= 0
     self.status = 'active'
     self.game_data = { rolls: [], shelved_score: 0 }.to_json

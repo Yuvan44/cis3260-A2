@@ -17,7 +17,7 @@ class GamesController < ApplicationController
     @game.score = 0
     
     if @game.save
-      redirect_to @game, notice: "New game started!"
+      redirect_to @game, notice: "Game started!"
     else
       redirect_to games_home_path, alert: "Failed to create game"
     end
@@ -64,12 +64,12 @@ class GamesController < ApplicationController
     if result[:error]
       redirect_to @game, alert: result[:error]
     else
-      redirect_to games_home_path, notice: "Score shelved: #{result[:shelved_score]} points"
+      redirect_to games_home_path, notice: "Shelved: #{result[:shelved_score]}"
     end
   end
 
   def quit_game
     result = @game.quit!
-    redirect_to games_home_path, notice: "Game quit with score: #{result[:final_score]}"
+    redirect_to games_home_path, notice: "Quit with #{result[:final_score]}"
   end
 end
