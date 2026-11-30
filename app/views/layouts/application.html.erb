@@ -1,21 +1,19 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Web Drop Dead" %></title>
+    <title><%= content_for(:title) || "WebDropDead" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Web Drop Dead">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; padding: 10px; background: #fff; }
+      h1, h2, h3 { margin: 10px 0; }
+      p { margin: 5px 0; }
+      a { color: blue; }
+      input, button { padding: 5px 10px; margin: 5px 0; }
+      button { cursor: pointer; }
+    </style>
     <%= yield :head %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
   </head>
 
   <body>
