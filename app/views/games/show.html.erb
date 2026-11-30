@@ -1,362 +1,54 @@
-<div class="game-container">
-  <div class="game-header">
-    <h1>🎲 WebDropDead</h1>
-    <div class="user-info">
-      <%= link_to "Back to Games", games_home_path %> | 
-      <%= link_to "Logout", logout_path, method: :delete, data: { confirm: "Are you sure?" } %>
-    </div>
-  </div>
+<h1>WebDropDead - Game</h1>
 
-  <div class="game-content">
-    <div class="game-panel">
-      <h2>Game #<%= @game.id %></h2>
-      <div class="game-status">
-        <p><strong>Status:</strong> <span class="status <%= @game.status %>"><%= @game.status.upcase %></span></p>
-        <p><strong>Current Score:</strong> <span class="score"><%= @game.score %></span></p>
-        <p><strong>Created:</strong> <%= @game.created_at.strftime("%Y-%m-%d %H:%M:%S") %></p>
-      </div>
+<p><a href="<%= games_home_path %>">Back to Games</a> | <a href="<%= logout_path %>" data-method="delete">Logout</a></p>
 
-      <% if @game_state %>
-        <div class="game-state">
-          <h3>Game State</h3>
-          <p>
-            <strong>Dice Remaining:</strong> 
-            <span class="dice-count"><%= @game_state[:dice_remaining] %> / 6</span>
-          </p>
-          <p>
-            <strong>Total Score:</strong> 
-            <span class="total-score"><%= @game_state[:current_score] %></span>
-          </p>
-          <p>
-            <strong>Player Status:</strong>
-            <% if @game_state[:is_dead] %>
-              <span class="status-badge dead">🪦 DEAD</span>
-            <% else %>
-              <span class="status-badge alive">✓ ALIVE</span>
-            <% end %>
-          </p>
-        </div>
-      <% end %>
+<h2>Game #<%= @game.id %></h2>
 
-      <% if @game.status == 'active' %>
-        <div class="game-actions">
-          <h3>Actions</h3>
-          
-          <div class="button-group">
-            <%= form_with url: game_path(@game), method: :patch, local: true do |form| %>
-              <%= form.hidden_field :action_type, value: "roll" %>
-              <%= form.submit "🎲 Roll Dice", class: "btn btn-primary btn-large" %>
-            <% end %>
+<p><strong>Status:</strong> <%= @game.status.upcase %></p>
+<p><strong>Score:</strong> <%= @game.score %></p>
+<p><strong>Created:</strong> <%= @game.created_at.strftime("%Y-%m-%d %H:%M:%S") %></p>
 
-            <%= form_with url: game_path(@game), method: :patch, local: true do |form| %>
-              <%= form.hidden_field :action_type, value: "shelve" %>
-              <%= form.submit "💾 Shelve Score", class: "btn btn-secondary" %>
-            <% end %>
+<% if @game_state %>
+  <h3>Game State</h3>
+  <p><strong>Dice Remaining:</strong> <%= @game_state[:dice_remaining] %> / 6</p>
+  <p><strong>Total Score:</strong> <%= @game_state[:current_score] %></p>
+  <p><strong>Player Status:</strong> <% if @game_state[:is_dead] %>DEAD<% else %>ALIVE<% end %></p>
+<% end %>
 
-            <%= form_with url: game_path(@game), method: :patch, local: true do |form| %>
-              <%= form.hidden_field :action_type, value: "quit" %>
-              <%= form.submit "❌ Quit Game", class: "btn btn-danger" %>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
+<% if @game.status == 'active' %>
+  <h3>Actions</h3>
+  <form action="<%= game_path(@game) %>" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+    <input type="hidden" name="_method" value="patch">
+    <input type="hidden" name="action_type" value="roll">
+    <button type="submit">Roll Dice</button>
+  </form>
 
-      <% if @game.status == 'completed' %>
-        <div class="game-over">
-          <h3>Game Over!</h3>
-          <p class="final-score">Your final score: <strong><%= @game.score %> points</strong></p>
-          <%= link_to "Play Again", games_path, method: :post, class: "btn btn-primary" %>
-        </div>
-      <% elsif @game.status == 'quit' %>
-        <div class="game-over">
-          <h3>Game Quit</h3>
-          <p class="final-score">Score when quit: <strong><%= @game.score %> points</strong></p>
-          <%= link_to "Play Again", games_path, method: :post, class: "btn btn-primary" %>
-        </div>
-      <% elsif @game.status == 'shelved' %>
-        <div class="game-over">
-          <h3>Score Shelved</h3>
-          <p class="final-score">Score shelved: <strong><%= @game.score %> points</strong></p>
-          <%= link_to "Play Again", games_path, method: :post, class: "btn btn-primary" %>
-        </div>
-      <% end %>
-    </div>
+  <form action="<%= game_path(@game) %>" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+    <input type="hidden" name="_method" value="patch">
+    <input type="hidden" name="action_type" value="shelve">
+    <button type="submit">Shelve Score</button>
+  </form>
 
-    <div class="game-info-panel">
-      <h3>How to Play</h3>
-      <div class="rules">
-        <p><strong>🎯 Objective:</strong> Roll dice to accumulate the highest score. Rolling a 2 or 5 ends your turn.</p>
-        <p><strong>🎲 Dice:</strong> Start with 6 dice. Any die showing a 2 or 5 is removed.</p>
-        <p><strong>📊 Scoring:</strong> Sum the values of non-2/5 dice. Rolling only 2s and 5s = 0 points and turn ends.</p>
-        <p><strong>💾 Shelve:</strong> Save your current score and end your turn.</p>
-        <p><strong>❌ Quit:</strong> End the game and save your final score.</p>
-      </div>
-    </div>
-  </div>
-</div>
+  <form action="<%= game_path(@game) %>" method="post">
+    <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+    <input type="hidden" name="_method" value="patch">
+    <input type="hidden" name="action_type" value="quit">
+    <button type="submit">Quit Game</button>
+  </form>
+<% end %>
 
-<style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
+<% if @game.status == 'completed' || @game.status == 'quit' || @game.status == 'shelved' %>
+  <h3>Game Over</h3>
+  <p>Final Score: <strong><%= @game.score %> points</strong></p>
+  <p><a href="<%= games_path %>" data-method="post">Play Again</a></p>
+<% end %>
 
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-  }
+<h3>How to Play</h3>
+<p>Roll dice to accumulate the highest score. Rolling a 2 or 5 ends your turn.</p>
+<p>Start with 6 dice. Any die showing a 2 or 5 is removed.</p>
+<p>Sum the values of non-2/5 dice. Rolling only 2s and 5s = 0 points and turn ends.</p>
+<p>Shelve saves your current score and ends your turn.</p>
+<p>Quit ends the game and saves your final score.</p>
 
-  .game-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-
-  .game-header {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  }
-
-  .game-header h1 {
-    text-align: center;
-    color: #667eea;
-    margin-bottom: 10px;
-  }
-
-  .user-info {
-    text-align: center;
-    color: #666;
-    font-size: 0.9rem;
-  }
-
-  .user-info a {
-    color: #667eea;
-    text-decoration: none;
-  }
-
-  .game-content {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 20px;
-  }
-
-  .game-panel, .game-info-panel {
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  }
-
-  .game-panel h2 {
-    color: #667eea;
-    margin-bottom: 15px;
-    border-bottom: 2px solid #667eea;
-    padding-bottom: 10px;
-  }
-
-  .game-status {
-    background: #f8f9fa;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-  }
-
-  .game-status p {
-    margin: 8px 0;
-    font-size: 1rem;
-  }
-
-  .status {
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-weight: bold;
-    font-size: 0.85rem;
-  }
-
-  .status.active {
-    background: #d4edda;
-    color: #155724;
-  }
-
-  .status.completed, .status.quit, .status.shelved {
-    background: #cce5ff;
-    color: #004085;
-  }
-
-  .score {
-    color: #28a745;
-    font-weight: bold;
-    font-size: 1.1rem;
-  }
-
-  .game-state {
-    background: #e7f3ff;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-  }
-
-  .game-state h3 {
-    color: #667eea;
-    margin-bottom: 10px;
-    font-size: 1rem;
-  }
-
-  .game-state p {
-    margin: 8px 0;
-  }
-
-  .dice-count {
-    font-weight: bold;
-    font-size: 1.2rem;
-    color: #667eea;
-  }
-
-  .total-score {
-    font-weight: bold;
-    font-size: 1.2rem;
-    color: #28a745;
-  }
-
-  .status-badge {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-weight: bold;
-    font-size: 0.9rem;
-  }
-
-  .status-badge.alive {
-    background: #d4edda;
-    color: #155724;
-  }
-
-  .status-badge.dead {
-    background: #f8d7da;
-    color: #721c24;
-  }
-
-  .game-actions {
-    margin-top: 20px;
-  }
-
-  .game-actions h3 {
-    color: #667eea;
-    margin-bottom: 15px;
-  }
-
-  .button-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .btn {
-    padding: 12px 20px;
-    border: none;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    display: inline-block;
-    text-align: center;
-  }
-
-  .btn-primary {
-    background: #667eea;
-    color: white;
-  }
-
-  .btn-primary:hover {
-    background: #5568d3;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-  }
-
-  .btn-secondary {
-    background: #6c757d;
-    color: white;
-  }
-
-  .btn-secondary:hover {
-    background: #5a6268;
-  }
-
-  .btn-danger {
-    background: #dc3545;
-    color: white;
-  }
-
-  .btn-danger:hover {
-    background: #c82333;
-  }
-
-  .btn-large {
-    padding: 15px 30px;
-    font-size: 1.1rem;
-  }
-
-  .game-over {
-    background: #fff3cd;
-    padding: 20px;
-    border-radius: 8px;
-    border-left: 4px solid #ffc107;
-    margin-top: 20px;
-  }
-
-  .game-over h3 {
-    color: #856404;
-    margin-bottom: 10px;
-  }
-
-  .final-score {
-    font-size: 1.2rem;
-    color: #856404;
-    margin-bottom: 15px;
-  }
-
-  .game-info-panel {
-    position: sticky;
-    top: 20px;
-  }
-
-  .game-info-panel h3 {
-    color: #667eea;
-    margin-bottom: 15px;
-    font-size: 1.1rem;
-  }
-
-  .rules {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: #333;
-  }
-
-  .rules p {
-    margin-bottom: 10px;
-  }
-
-  .rules strong {
-    color: #667eea;
-  }
-
-  @media (max-width: 768px) {
-    .game-content {
-      grid-template-columns: 1fr;
-    }
-
-    .game-info-panel {
-      position: static;
-    }
-
-    .button-group {
-      flex-direction: column;
-    }
-  }
-</style>
