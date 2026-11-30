@@ -8,6 +8,12 @@
 <p><strong>Score:</strong> <%= @game.score %></p>
 <p><strong>Created:</strong> <%= @game.created_at.strftime("%Y-%m-%d %H:%M:%S") %></p>
 
+<% if notice %>
+  <p style="color: green; border: 1px solid green; padding: 5px; margin: 10px 0;">
+    <strong>Last Roll:</strong> <%= notice %>
+  </p>
+<% end %>
+
 <% if @game_state %>
   <h3>Game State</h3>
   <p><strong>Dice Remaining:</strong> <%= @game_state[:dice_remaining] %> / 6</p>
@@ -55,3 +61,5 @@
 <p>Shelve saves your current score and ends your turn.</p>
 <p>Quit ends the game and saves your final score.</p>
 
+<h3>Debug Info</h3>
+<p>Game Data: <%= @game.game_data %></p>

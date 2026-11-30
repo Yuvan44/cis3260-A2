@@ -32,6 +32,10 @@ class GameEngine
       return { error: errorMsg }
     end
 
+    # Log initial state
+    diceBeforeRoll = @player.diceCount
+    scoreBeforeRoll = @player.totalScore
+    
     rollResult = @player.rollDice
     
     rollValues = rollResult.values
@@ -41,6 +45,16 @@ class GameEngine
     diceLeft = @player.diceCount
     totalPoints = @player.totalScore
     isPlayerDead = @player.dead?
+    
+    # Log detailed roll info
+    Rails.logger.info("=== DICE ROLL ===")
+    Rails.logger.info("Before: #{diceBeforeRoll} dice, #{scoreBeforeRoll} total score")
+    Rails.logger.info("Rolled: #{rollValues.inspect} (values)")
+    Rails.logger.info("Removed: #{diceRemoved} dice showing 2 or 5")
+    Rails.logger.info("After: #{diceLeft} dice remaining, #{totalPoints} total score")
+    Rails.logger.info("Points earned this roll: #{pointsEarned}")
+    Rails.logger.info("Turn over: #{isTurnOver}, Player dead: #{isPlayerDead}")
+    Rails.logger.info("=== END ROLL ===")
     
     gameState = {
       roll_values: rollValues,

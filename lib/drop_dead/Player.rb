@@ -26,6 +26,7 @@ class Player
     remainingDice = []
     
     diceToRoll = @dice
+    diceCountBefore = diceToRoll.length
     
     diceToRoll.each do |singleDie|
       rollValue = singleDie.roll
@@ -42,12 +43,20 @@ class Player
     rollOutcome = RollResult.new(rolledValues)
     @dice = remainingDice
     
+    # Log detailed dice info
+    Rails.logger.info("  [Player.rollDice] Before: #{diceCountBefore} dice")
+    Rails.logger.info("  [Player.rollDice] Rolled values: #{rolledValues.inspect}")
+    Rails.logger.info("  [Player.rollDice] Removed dice: #{rollOutcome.removedCount}")
+    Rails.logger.info("  [Player.rollDice] After: #{@dice.length} dice remain")
+    
     isTurnFinished = rollOutcome.turnOver?
     
     if isTurnFinished
+      Rails.logger.info("  [Player.rollDice] Turn finished - 2 or 5 rolled, no score added")
     else
       scoreEarned = rollOutcome.points
       @scores << scoreEarned
+      Rails.logger.info("  [Player.rollDice] No 2 or 5 - earned #{scoreEarned} points")
     end
     
     return rollOutcome
