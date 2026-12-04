@@ -29,21 +29,18 @@ class RollResult
   end
 
   def points
-    isTurnOver = turnOver?
+    totalPoints = 0
     
-    if isTurnOver
-      zeroPoints = 0
-      return zeroPoints
-    else
-      totalPoints = 0
+    valuesList = @values
+    
+    valuesList.each do |singleValue|
+      isTwoOrFive = (singleValue == 2) || (singleValue == 5)
       
-      valuesList = @values
-      
-      valuesList.each do |singleValue|
+      unless isTwoOrFive
         totalPoints = totalPoints + singleValue
       end
-      
-      return totalPoints
     end
+    
+    return totalPoints
   end
 end
