@@ -28,4 +28,8 @@ Rails.application.configure do
   config.assets.quiet = true
   config.action_view.annotate_rendered_view_with_filenames = true
   config.action_controller.raise_on_missing_callback_actions = true
+
+  config.hosts << "cis3260.socs.uoguelph.ca:36091"
+  config.hosts << "cis3260.socs.uoguelph.ca"
+  config.hosts << "localhost:36091"
 end
