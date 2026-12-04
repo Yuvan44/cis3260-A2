@@ -7,11 +7,11 @@ Rails.application.routes.draw do
   post "sessions", to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout
 
-  get "signup", to: "users#new", as: :signup
   post "users", to: "users#create"
 
-  get "games/home", to: "games#home", as: :games_home
-  post "games", to: "games#create"
+  get "user", to: "games#home", as: :user_page
+  get "games/new", to: "games#new", as: :new_game
+  post "games", to: "games#create", as: :games
   get "games/:id", to: "games#show", as: :game
-  patch "games/:id", to: "games#update"
+  get "history", to: "games#history", as: :game_history
 end

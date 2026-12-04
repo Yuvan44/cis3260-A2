@@ -1,46 +1,7 @@
-<h1>WebDropDead - Games</h1>
+<h1>WebDropDead - User Page</h1>
 
-<p>User: <strong><%= getCurrentUser.email %></strong> | <a href="<%= logout_path %>" data-method="delete">Logout</a></p>
+<p>Signed in as <strong><%= getCurrentUser.username %></strong> (<%= getCurrentUser.email %>)</p>
 
-<h2>Active Game</h2>
-<% if @active_game %>
-  <p>Game #<%= @active_game.id %> - Score: <%= @active_game.score %></p>
-  <p><a href="<%= game_path(@active_game) %>">Continue Playing</a></p>
-<% else %>
-  <p>No active game.</p>
-<% end %>
-
-<h2>Start New Game</h2>
-<form action="<%= games_path %>" method="post">
-  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
-  <button type="submit">Start New Game</button>
-</form>
-
-<h2>Game History</h2>
-<% if @games.any? %>
-  <table border="1" cellpadding="10" cellspacing="0">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Status</th>
-        <th>Score</th>
-        <th>Date</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @games.each do |game| %>
-        <tr>
-          <td>#<%= game.id %></td>
-          <td><%= game.status.upcase %></td>
-          <td><%= game.score %></td>
-          <td><%= game.created_at.strftime("%Y-%m-%d %H:%M") %></td>
-          <td><a href="<%= game_path(game) %>">View</a></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% else %>
-  <p>No games yet.</p>
-<% end %>
-
+<%= button_to "Play New Game", new_game_path, method: :get %>
+<%= button_to "View Game History", game_history_path, method: :get %>
+<%= button_to "Exit", logout_path, method: :delete %>

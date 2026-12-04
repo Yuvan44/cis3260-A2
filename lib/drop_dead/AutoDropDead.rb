@@ -2,6 +2,10 @@ require_relative 'Player'
 require_relative 'GameTranscript'
 
 class AutoDropDead
+  def initialize(outputStream = $stdout)
+    @output = outputStream
+  end
+
   def playGame(sidesPerDie, dicePossesed, numberOfPlayers)
     validateGameSettings(sidesPerDie, dicePossesed, numberOfPlayers)
     
@@ -20,7 +24,7 @@ class AutoDropDead
       playerCounter = playerCounter + 1
     end
 
-    transcript = GameTranscript.new
+    transcript = GameTranscript.new(@output)
     transcript.startGame(sidesPerDie, dicePossesed, numberOfPlayers)
 
     while activePlayersList.length > 0

@@ -1,107 +1,49 @@
 class GamesController < ApplicationController
   before_action :requireLoggedIn
-  before_action :setGame, only: [:show, :update]
 
   def home
-    currentUser = getCurrentUser
-    allGames = currentUser.games
-    sortedGames = allGames.order(created_at: :desc)
-    @games = sortedGames
-    
-    activeGames = currentUser.games.active
-    firstActiveGame = activeGames.first
-    @active_game = firstActiveGame
   end
 
-  def show
-    gameStateResult = @game.getCurrentState
-    @game_state = gameStateResult
+  def new
+    @game = Game.new(players: 2, sides: 6, dice_count: 3)
   end
 
   def create
     currentUser = getCurrentUser
-    newGame = currentUser.games.build
-    newGame.initializeGame
-    newGame.score = 0
-    
-    gameSaved = newGame.save
-    
+    @game = currentUser.games.build(settingsParams)
+    gameSaved = @game.save
+
     if gameSaved
-      successMessage = "Game started!"
-      redirect_to newGame, notice: successMessage
+      redirect_to game_path(@game)
     else
-      errorMessage = "Failed to create game"
-      redirect_to games_home_path, alert: errorMessage
+      render :new, status: :unprocessable_entity
     end
   end
 
-  def update
-    actionType = params[:action_type]
-    actionValue = actionType
-    
-    if actionValue == "roll"
-      rollDiceAction
-    elsif actionValue == "shelve"
-      shelveDiceAction
-    elsif actionValue == "quit"
-      quitGameAction
-    else
-      redirect_to @game
+  def show
+    currentUser = getCurrentUser
+    @game = currentUser.games.find(params[:id])
+  end
+
+  def history
+    currentUser = getCurrentUser
+    @savedGames = currentUser.savedGames.to_a
+    requestedNumber = params[:game_number]
+
+    if requestedNumber.present?
+      @gameNumber = requestedNumber.to_i
+      @selectedGame = currentUser.findSavedGame(requestedNumber)
+
+      if @selectedGame.nil?
+        flash.now[:alert] = "There is no saved game with ID #{requestedNumber}."
+      end
     end
   end
 
   private
 
-  def setGame
-    currentUser = getCurrentUser
-    gameId = params[:id]
-    gameRecord = currentUser.games.find(gameId)
-    @game = gameRecord
-  end
-
-  def requireLoggedIn
-    userIsLoggedIn = isUserSignedIn
-    
-    if !userIsLoggedIn
-      redirect_to login_path
-    end
-  end
-
-  def rollDiceAction
-    result = @game.rollDice
-    
-    hasError = result[:error]
-    
-    if hasError
-      errorMsg = result[:error]
-      redirect_to @game, alert: errorMsg
-    else
-      rollValues = result[:roll_values]
-      rollValuesString = rollValues.join(', ')
-      noticeMsg = "Rolled: #{rollValuesString}"
-      redirect_to @game, notice: noticeMsg
-    end
-  end
-
-  def shelveDiceAction
-    result = @game.shelveScore
-    
-    hasError = result[:error]
-    
-    if hasError
-      errorMsg = result[:error]
-      redirect_to @game, alert: errorMsg
-    else
-      shelvedPoints = result[:shelved_score]
-      noticeMsg = "Shelved: #{shelvedPoints}"
-      redirect_to games_home_path, notice: noticeMsg
-    end
-  end
-
-  def quitGameAction
-    result = @game.quitGame
-    finalScore = result[:final_score]
-    noticeMsg = "Quit with #{finalScore}"
-    redirect_to games_home_path, notice: noticeMsg
+  def settingsParams
+    permittedParams = params.require(:game).permit(:players, :sides, :dice_count)
+    return permittedParams
   end
 end

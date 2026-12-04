@@ -23,4 +23,16 @@ class ApplicationController < ActionController::Base
     currentUserExists = getCurrentUser.present?
     return currentUserExists
   end
+
+  def requireLoggedIn
+    if !isUserSignedIn
+      redirect_to root_path
+    end
+  end
+
+  def requireLoggedOut
+    if isUserSignedIn
+      redirect_to user_page_path
+    end
+  end
 end

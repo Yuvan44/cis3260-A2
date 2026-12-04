@@ -1,0 +1,30 @@
+<h1>WebDropDead - Play Game</h1>
+
+<% if @game.errors.any? %>
+  <ul style="color: red;">
+    <% @game.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with url: games_path, method: :post do %>
+  <div>
+    <label for="game_players">Number of players (1-10):</label>
+    <input type="number" id="game_players" name="game[players]" value="<%= @game.players %>" min="1" max="10" required>
+  </div>
+
+  <div>
+    <label for="game_sides">Number of sides on a die (6-100):</label>
+    <input type="number" id="game_sides" name="game[sides]" value="<%= @game.sides %>" min="6" max="100" required>
+  </div>
+
+  <div>
+    <label for="game_dice_count">Number of dice (2-20):</label>
+    <input type="number" id="game_dice_count" name="game[dice_count]" value="<%= @game.dice_count %>" min="2" max="20" required>
+  </div>
+
+  <button type="submit">Submit</button>
+<% end %>
+
+<%= button_to "Go Back", user_page_path, method: :get %>

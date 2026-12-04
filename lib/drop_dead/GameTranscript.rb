@@ -1,11 +1,15 @@
 class GameTranscript
+  def initialize(outputStream = $stdout)
+    @output = outputStream
+  end
+
   def startGame(dicePerSide, numberOfDice, playerCountValue)
     sidesAmount = dicePerSide
     diceAmount = numberOfDice
     playerAmount = playerCountValue
     
     gameMessage = "Drop Dead: #{playerAmount} players, #{diceAmount} dice each, #{sidesAmount} sides."
-    puts gameMessage
+    @output.puts gameMessage
   end
 
   def startTurn(playerObject)
@@ -13,7 +17,7 @@ class GameTranscript
     remainingDice = playerObject.diceCount
     
     turnMessage = "\n#{playerNameValue}'s turn (#{remainingDice} dice remaining)."
-    puts turnMessage
+    @output.puts turnMessage
   end
 
   def showRoll(playerObject, rollResultObject)
@@ -21,7 +25,7 @@ class GameTranscript
     rollValuesString = rollValues.join(', ')
     
     rollMessage = "Rolled: #{rollValuesString}"
-    puts rollMessage
+    @output.puts rollMessage
     
     isTurnOver = rollResultObject.turnOver?
     
@@ -30,12 +34,12 @@ class GameTranscript
       remainingDice = playerObject.diceCount
       
       failureMessage = "0 points. Removed #{removedCount} dice; #{remainingDice} remain. Turn ends."
-      puts failureMessage
+      @output.puts failureMessage
     else
       pointsEarned = rollResultObject.points
       
       successMessage = "Scored #{pointsEarned} points. Roll again."
-      puts successMessage
+      @output.puts successMessage
     end
   end
 
@@ -44,18 +48,18 @@ class GameTranscript
     finalScore = playerObject.totalScore
     
     eliminationMessage = "#{playerNameValue} drops dead. Final score: #{finalScore}."
-    puts eliminationMessage
+    @output.puts eliminationMessage
   end
 
   def showResults(playersList, winnersList)
-    puts "\nGame over. Final scores:"
+    @output.puts "\nGame over. Final scores:"
     
     playersList.each do |singlePlayer|
       playerScore = singlePlayer.totalScore
       playerName = singlePlayer.name
       
       scoreMessage = "#{playerName}: #{playerScore}"
-      puts scoreMessage
+      @output.puts scoreMessage
     end
 
     winnerNamesList = []
@@ -72,10 +76,10 @@ class GameTranscript
     
     if winnerCount == 1
       winMessage = "Winner: #{joinedNames} with #{winningScore} points."
-      puts winMessage
+      @output.puts winMessage
     else
       tieMessage = "Tie: #{joinedNames} with #{winningScore} points each."
-      puts tieMessage
+      @output.puts tieMessage
     end
   end
 end

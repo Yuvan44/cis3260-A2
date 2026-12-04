@@ -10,14 +10,15 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_215844) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
   create_table "games", force: :cascade do |t|
     t.integer "user_id", null: false
-    t.integer "score"
-    t.string "status"
-    t.text "game_data"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "players", null: false
+    t.integer "sides", null: false
+    t.integer "dice_count", null: false
+    t.text "transcript", null: false
     t.index ["user_id"], name: "index_games_on_user_id"
   end
 
@@ -26,6 +27,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_215844) do
     t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "username"
   end
 
   add_foreign_key "games", "users"

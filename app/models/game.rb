@@ -1,80 +1,22 @@
+require Rails.root.join("lib", "drop_dead", "load_drop_dead").to_s
+require "stringio"
+
 class Game < ApplicationRecord
   belongs_to :user
-  validates :user_id, presence: true
-  validates :score, presence: true, numericality: { greater_than_or_equal_to: 0 }
-  validates :status, presence: true, inclusion: { in: %w(active shelved completed quit), message: "%{value} is not a valid status" }
 
-  scope :active, -> { where(status: 'active') }
-  scope :completed, -> { where(status: 'completed') }
+  validates :players, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 10 }
+  validates :sides, numericality: { only_integer: true, greater_than_or_equal_to: 6, less_than_or_equal_to: 100 }
+  validates :dice_count, numericality: { only_integer: true, greater_than_or_equal_to: 2, less_than_or_equal_to: 20 }
 
-  after_create :initializeGameEngine
-
-  attr_accessor :game_engine
-
-  def initializeGame
-    defaultScore = 0
-    self.score = defaultScore
-    self.status = 'active'
-    emptyRolls = []
-    defaultShelvedScore = 0
-    gameDataHash = { rolls: emptyRolls, shelved_score: defaultShelvedScore }
-    self.game_data = gameDataHash.to_json
-  end
-
-  def getGameEngine
-    engineExists = @game_engine.nil?
-    
-    if engineExists
-      @game_engine = GameEngine.new(self)
-    end
-    
-    return @game_engine
-  end
-
-  def startNewGame
-    engine = getGameEngine
-    engine.startNewGame
-    self.save
-  end
-
-  def rollDice
-    engine = getGameEngine
-    result = engine.rollDice
-    return result
-  end
-
-  def shelveScore
-    engine = getGameEngine
-    result = engine.shelveScore
-    return result
-  end
-
-  def quitGame
-    engine = getGameEngine
-    result = engine.quitGame
-    return result
-  end
-
-  def getCurrentState
-    engine = getGameEngine
-    
-    if engine.nil?
-      return nil
-    end
-    
-    state = engine.getGameState
-    return state
-  end
-
-  def toParam
-    paramValue = self.id
-    return paramValue
-  end
+  before_create :runAutoDropDead
 
   private
 
-  def initializeGameEngine
-    engine = getGameEngine
-    engine.startNewGame
+  # output goes to a per-game buffer so concurrent users never share a stream
+  def runAutoDropDead
+    outputBuffer = StringIO.new
+    autoGame = AutoDropDead.new(outputBuffer)
+    autoGame.playGame(sides, dice_count, players)
+    self.transcript = outputBuffer.string
   end
 end
